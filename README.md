@@ -1,14 +1,16 @@
 # Water Network Control Room
 
-A simulator and control room for intermittent water supply, the way most
-Indian cities deliver water: each zone gets water for a few hours a day, and
-every household stores what it can in its own tank. When a zone's valve opens,
-thousands of household tanks fill at once. Houses near the source fill first,
-tail-end and high-ground houses get little, and suction pumps on some
-connections make it worse. This project models that physics, measures who
-gets how much water and when, and searches for fairer zone schedules. Its
-hydraulic core is checked against EPANET, the standard open-source tool for
-water networks.
+A control room for intermittent water supply, the way most Indian cities
+deliver water: each zone gets water for a few hours a day, and every house
+fills its own tank. When a zone's valve opens, thousands of tanks fill at once.
+Houses near the source and on low ground fill first, the tail end waits, and
+suction pumps starve neighbours. This project models that physics, makes it
+fast enough for a whole city, and measures who gets how much water and when.
+
+The hard core is twofold: an aggregated house-class model that matches a
+house-by-house model, and an incremental solver that splits the network into
+zones and re-solves only what an event changed. The hydraulic foundation is
+checked against EPANET, the standard open-source tool for water networks.
 
 ## Status
 

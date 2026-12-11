@@ -39,6 +39,13 @@ more than their share. A city has hundreds of thousands of households, so
 they are grouped by class at each junction in an aggregated model, which is
 checked against a household-by-household model.
 
+**Incremental city solver.** The network is split into zones. Each zone's
+interior junctions are eliminated down to its boundary junctions (a Schur
+complement), leaving a small system over the boundaries. After an event (a
+zone valve opening, float valves closing), zones whose flows changed by less
+than the tolerance keep their factorisation, and only the rest are
+refactored. A full re-solve checks every result.
+
 **Equity.** Every run reports supply hours and litres per person per day for
 each household class, the share below the 135 litres per person per day
 norm, and a Gini coefficient.
@@ -55,9 +62,10 @@ event or step.
 | `wncr-hydraulics` | Head-loss formulas; next the network solver |
 | `wncr-cli` | The `wncr` command: `inp-info`, `headloss` |
 
-Planned: a sparse linear-equation solver, time simulation, the household
-and aggregated zone models, equity measures, the supply scheduler, a
-WebSocket server, and a `web/` control room.
+Planned: a sparse Cholesky factorisation, time simulation, the household
+tank engine and aggregated house-class model, the incremental zone solver,
+equity measures, a zone scheduler (optional), a WebSocket server, and a
+`web/` control room.
 
 ## Checking
 
@@ -65,6 +73,6 @@ WebSocket server, and a `web/` control room.
 | --- | --- |
 | Pressures, flows, tank levels | EPANET 2.2, through `wntr` or built from source |
 | Household tank model | Equivalent EPANET model with explicit small tanks and valves |
-| Aggregated zone model | Household-by-household runs |
-| Supply schedule | Exhaustive search on small instances, each schedule run in full |
+| Aggregated house-class model | House-by-house runs on small and medium zones |
+| Incremental solver | Full re-solve after each of 10,000 random events (heads within 0.001 m) |
 | Determinism | Same seed, identical checksum |

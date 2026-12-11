@@ -2,23 +2,27 @@
 
 ## Done when
 
-1. The hydraulic core matches EPANET 2.2 within 0.1 percent on pressures and flows, and within 0.5 percent on tank levels at every reporting step, on EPANET's example networks and 200 generated networks, with the same options on both sides.
-2. The household tank model (filling through the connection, float valve, own daily use) matches an equivalent EPANET model built with explicit small tanks and valves, within 1 percent on water delivered per household, on 50 small networks.
-3. The aggregated household model matches the household-by-household model within 2 percent on water delivered per zone, and within 5 percent on the share of households below the 135 litres per person per day norm, on 100 generated zones, while running at least 50 times faster.
-4. Equity is measured for every run: supply hours and litres per person per day for each household class, the share below 135, and a Gini coefficient. The suction-pump and tail-end effects show up in clear numbers.
-5. On small instances (up to 4 zones and 6 time slots), the scheduler finds the valve schedule that exhaustive search rates best, with every candidate schedule run through the full simulator, within 1 percent on the equity score.
-6. A 24-hour run on a generated city of 10,000 junctions and 300,000 households finishes in under 5 minutes, and the same seed replays to an identical checksum.
+1. Pressures and flows match EPANET 2.2 within 0.1%, tank levels within 0.5%, on Net1-3 and 200 generated networks.
+2. The household tank element matches an explicit EPANET model of small tanks and valves within 1% on litres per house, on 50 small networks.
+3. The aggregated house-class model matches house-by-house within 2% on litres per zone and 5% on share below 135 L/person/day, on 100 zones, at least 20x faster.
+4. The incremental Schur-complement solver matches a full re-solve within 0.001 m on 10,000 random events.
+5. On 100,000 junctions and 1,000,000 houses (using the aggregated house model), a valve event re-solves in under 1 s, a 24-hour day runs in under 10 min, and the same seed replays to the same checksum.
 
 ## Sessions
 
 0. Basic setup (done): network model, EPANET input reader, head-loss formulas, EPANET reference script.
-1. EPANET reader and writer, network generator with households, and the steady-state solver matched to EPANET.
-2. 24-hour simulation: tanks, pumps, all valve types, controls and pressure-driven demand, matched to EPANET.
-3. Intermittent-supply physics: household tanks with float valves, suction pumps, zone valve schedules, checked against explicit EPANET equivalents.
-4. The aggregated household model, checked against household-by-household runs, and the equity measures.
-5. Scheduler for fairer zone timings, checked by exhaustive search on small instances, plus what-if runs (for example, moving one zone to 24-hour supply).
-6. Control room: city map coloured by water received, zone timeline, step-through replay of a supply day, and a benchmark dashboard.
+1. Reader/writer, city generator, steady state.
+2. 24-hour simulation, pumps, valves, controls, pressure-driven demand.
+3. Household tanks, float valves, suction pumps.
+4. Aggregation and equity measures.
+5. Incremental solver and scale runs.
+6. Control room, what-ifs, benchmarks.
+
+## Notes
+
+- The exact house-by-house model is the reference for the aggregate. It runs on small and medium zones and is not expected to finish at city scale.
+- The zone scheduler is optional. If it slips, it is dropped; the equity measures carry the result.
 
 ## Out of scope
 
-Leak localisation and water quality, dropped to give the intermittent-supply physics more depth. The air-filled stage when empty pipes first refill, and water hammer.
+Leak localisation and water quality. Water hammer, and the air-filled stage when empty pipes first refill.
