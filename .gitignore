@@ -1,0 +1,20 @@
+# Build output
+/target/
+**/*.rs.bk
+
+# Third-party sources used only as checkers (EPANET source and its example
+# networks). Uploaded separately with their licence files; never committed.
+# See docs/THIRD_PARTY.md.
+/third_party/
+
+# Generated networks, reference results and reports
+/out/
+/generated/
+
+# Tooling
+node_modules/
+web/dist/
+.venv/
+__pycache__/
+.DS_Store
+*.log

@@ -1,0 +1,18 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/wncr-net",
+    "crates/wncr-hydraulics",
+    "crates/wncr-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/jaykksingh/water-network-control-room"
+rust-version = "1.75"
+
+[workspace.dependencies]
+wncr-net = { path = "crates/wncr-net" }
+wncr-hydraulics = { path = "crates/wncr-hydraulics" }

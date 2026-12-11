@@ -1,0 +1,52 @@
+[TITLE]
+Two-zone example: one reservoir pumps to a tank that feeds two supply zones.
+Written for this project; all names and values are made up.
+
+[JUNCTIONS]
+;ID      Elev   Demand  Pattern
+ J-PUMP  10     0
+ J-A1    22     1.5     DAY
+ J-A2    24     2.0     DAY
+ J-B1    18     1.2     DAY
+ J-B2    20     0.8     DAY
+
+[RESERVOIRS]
+;ID      Head
+ SOURCE  12
+
+[TANKS]
+;ID      Elev  Init  Min  Max  Diam
+ TANK-1  48    3     0.5  6    15
+
+[PIPES]
+;ID     Node1   Node2   Length  Diam  Rough  MinorLoss  Status
+ P-1    SOURCE  J-PUMP  20      400   120    0          Open
+ P-2    TANK-1  J-A1    600     300   110
+ P-3    J-A1    J-A2    450     200   110
+ P-4    TANK-1  J-B1    700     250   110
+ P-5    J-B1    J-B2    380     150   100    0          Open
+ P-6    J-A2    J-B2    900     100   100    0          Closed
+
+[PUMPS]
+;ID     Node1   Node2   Parameters
+ PUMP-1 J-PUMP  TANK-1  HEAD CURVE-1
+
+[VALVES]
+;ID     Node1   Node2   Diam  Type  Setting  MinorLoss
+ V-B    J-B1    J-B2    150   TCV   0        0
+
+[PATTERNS]
+;ID   Multipliers (hourly)
+ DAY  0.4  0.3  0.3  0.3  0.5  1.2  1.8  1.9  1.4  1.0  0.9  0.9
+ DAY  1.0  0.9  0.8  0.8  0.9  1.3  1.7  1.6  1.2  0.9  0.6  0.5
+
+[CURVES]
+;ID       Flow  Head
+ CURVE-1  50    45
+
+[OPTIONS]
+ Units      LPS
+ Headloss   H-W
+ Pattern    DAY
+
+[END]

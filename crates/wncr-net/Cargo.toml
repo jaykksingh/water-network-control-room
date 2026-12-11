@@ -1,0 +1,10 @@
+[package]
+name = "wncr-net"
+description = "Water network model and EPANET input-file reader"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
