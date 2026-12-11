@@ -81,8 +81,16 @@ mod tests {
     #[test]
     fn hazen_williams_scales_and_keeps_the_sign() {
         let h = hazen_williams(0.05, 500.0, 0.2, 120.0);
-        assert!(close(hazen_williams(0.05, 1000.0, 0.2, 120.0), 2.0 * h, 1e-12));
-        assert!(close(hazen_williams(0.10, 500.0, 0.2, 120.0), 2f64.powf(1.852) * h, 1e-12));
+        assert!(close(
+            hazen_williams(0.05, 1000.0, 0.2, 120.0),
+            2.0 * h,
+            1e-12
+        ));
+        assert!(close(
+            hazen_williams(0.10, 500.0, 0.2, 120.0),
+            2f64.powf(1.852) * h,
+            1e-12
+        ));
         assert_eq!(hazen_williams(-0.05, 500.0, 0.2, 120.0), -h);
         assert_eq!(hazen_williams(0.0, 500.0, 0.2, 120.0), 0.0);
     }

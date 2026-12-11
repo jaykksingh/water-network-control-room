@@ -119,7 +119,9 @@ pub fn parse_inp(text: &str) -> Result<Network, ParseError> {
                             None | Some("OPEN") => PipeStatus::Open,
                             Some("CLOSED") => PipeStatus::Closed,
                             Some("CV") => PipeStatus::CheckValve,
-                            Some(other) => return Err(err(format!("unknown pipe status `{other}`"))),
+                            Some(other) => {
+                                return Err(err(format!("unknown pipe status `{other}`")))
+                            }
                         },
                     },
                     "PUMPS" => LinkKind::Pump {
@@ -130,7 +132,8 @@ pub fn parse_inp(text: &str) -> Result<Network, ParseError> {
                         valve_type: text_at(4)
                             .ok_or_else(|| err("missing valve type".to_string()))?
                             .to_ascii_uppercase(),
-                        setting: text_at(5).ok_or_else(|| err("missing valve setting".to_string()))?,
+                        setting: text_at(5)
+                            .ok_or_else(|| err("missing valve setting".to_string()))?,
                         minor_loss: num_or(6, "minor loss", 0.0)?,
                     },
                 };
@@ -155,7 +158,8 @@ pub fn parse_inp(text: &str) -> Result<Network, ParseError> {
             "OPTIONS" => {
                 if fields.len() >= 2 {
                     let key = fields[..fields.len() - 1].join(" ").to_ascii_uppercase();
-                    net.options.insert(key, fields[fields.len() - 1].to_string());
+                    net.options
+                        .insert(key, fields[fields.len() - 1].to_string());
                 }
             }
             "END" => break,
