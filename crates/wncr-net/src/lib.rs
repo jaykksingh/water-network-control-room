@@ -89,6 +89,11 @@ pub struct Network {
     pub curves: BTreeMap<String, Vec<(f64, f64)>>,
     /// Option name (upper case) to value, e.g. `UNITS` to `LPS`.
     pub options: BTreeMap<String, String>,
+    /// `[TIMES]` entries: key (upper case, e.g. `HYDRAULIC TIMESTEP`) to the
+    /// value text as written.
+    pub times: BTreeMap<String, String>,
+    /// `[STATUS]` entries: link ID to `OPEN`, `CLOSED` or a setting.
+    pub statuses: BTreeMap<String, String>,
     /// Sections present in the file that this reader does not handle yet.
     pub unsupported_sections: BTreeSet<String>,
 }
@@ -115,5 +120,67 @@ impl Network {
                 _ => 0.0,
             })
             .sum()
+    }
+}
+
+/// Reads an EPANET time value as seconds: `H:MM`, `H:MM:SS`, a plain number
+/// of hours, or a number with a unit (`SEC`, `MIN`, `HOURS`, `DAYS`).
+/// A trailing `AM` or `PM` is applied to clock times.
+pub fn parse_time(text: &str) -> Option<f64> {
+    let mut parts: Vec<String> = text
+        .split_whitespace()
+        .map(|s| s.to_ascii_uppercase())
+        .collect();
+    let mut pm_shift = 0.0;
+    match parts.last().map(String::as_str) {
+        Some("AM") => {
+            parts.pop();
+            if parts.first().is_some_and(|p| p.starts_with("12")) {
+                pm_shift = -12.0 * 3600.0;
+            }
+        }
+        Some("PM") => {
+            parts.pop();
+            if !parts.first().is_some_and(|p| p.starts_with("12")) {
+                pm_shift = 12.0 * 3600.0;
+            }
+        }
+        _ => {}
+    }
+    let first = parts.first()?;
+    if first.contains(':') {
+        let mut total = 0.0;
+        for (i, piece) in first.split(':').take(3).enumerate() {
+            let v: f64 = piece.parse().ok()?;
+            total += v * [3600.0, 60.0, 1.0][i];
+        }
+        return Some(total + pm_shift);
+    }
+    let value: f64 = first.parse().ok()?;
+    let unit = match parts.get(1).map(String::as_str) {
+        None => 3600.0,
+        Some(u) if u.starts_with("SEC") => 1.0,
+        Some(u) if u.starts_with("MIN") => 60.0,
+        Some(u) if u.starts_with("HOUR") => 3600.0,
+        Some(u) if u.starts_with("DAY") => 86400.0,
+        _ => return None,
+    };
+    Some(value * unit + pm_shift)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_time;
+
+    #[test]
+    fn reads_time_values() {
+        assert_eq!(parse_time("24:00"), Some(86400.0));
+        assert_eq!(parse_time("1:30"), Some(5400.0));
+        assert_eq!(parse_time("2"), Some(7200.0));
+        assert_eq!(parse_time("30 min"), Some(1800.0));
+        assert_eq!(parse_time("1 DAYS"), Some(86400.0));
+        assert_eq!(parse_time("6:00 PM"), Some(64800.0));
+        assert_eq!(parse_time("12:00 AM"), Some(0.0));
+        assert_eq!(parse_time("soon"), None);
     }
 }

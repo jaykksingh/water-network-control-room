@@ -8,12 +8,24 @@ version = "0.1.0"
 dependencies = [
  "wncr-hydraulics",
  "wncr-net",
+ "wncr-supply",
 ]
 
 [[package]]
 name = "wncr-hydraulics"
 version = "0.1.0"
+dependencies = [
+ "wncr-net",
+]
 
 [[package]]
 name = "wncr-net"
 version = "0.1.0"
+
+[[package]]
+name = "wncr-supply"
+version = "0.1.0"
+dependencies = [
+ "wncr-hydraulics",
+ "wncr-net",
+]

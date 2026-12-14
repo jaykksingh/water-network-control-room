@@ -1,0 +1,149 @@
+[TITLE]
+Ward example: a pumped overhead tank feeds a north zone and, through a
+pressure-reducing valve, a lower south zone. Each zone is a grid of lanes.
+Written for this project; all names and values are made up.
+
+[JUNCTIONS]
+;ID      Elev   Demand  Pattern
+ J-PUMP  8      0
+ J-HUB   36     0
+ J-NZ    34     0
+ J-SZ    18     0
+ J-SP    18     0
+ N11     32.0   0.1     DAY
+ N12     31.5   0.12    DAY
+ N13     31.0   0.14    DAY
+ N14     30.5   0.16    DAY
+ N15     30.0   0.1     DAY
+ N21     31.0   0.12    DAY
+ N22     30.5   0.14    DAY
+ N23     30.0   0.16    DAY
+ N24     29.5   0.1     DAY
+ N25     29.0   0.12    DAY
+ N31     30.0   0.14    DAY
+ N32     29.5   0.16    DAY
+ N33     29.0   0.1     DAY
+ N34     28.5   0.12    DAY
+ N35     28.0   0.14    DAY
+ N41     29.0   0.16    DAY
+ N42     28.5   0.1     DAY
+ N43     28.0   0.12    DAY
+ N44     27.5   0.14    DAY
+ N45     27.0   0.16    DAY
+ S11     14.0   0.1     DAY
+ S12     13.2   0.12    DAY
+ S13     12.4   0.14    DAY
+ S14     11.6   0.1     DAY
+ S15     10.8   0.12    DAY
+ S21     13.0   0.14    DAY
+ S22     12.2   0.1     DAY
+ S23     11.4   0.12    DAY
+ S24     10.6   0.14    DAY
+ S25     9.8    0.1     DAY
+ S31     12.0   0.12    DAY
+ S32     11.2   0.14    DAY
+ S33     10.4   0.1     DAY
+ S34     9.6    0.12    DAY
+ S35     8.8    0.14    DAY
+
+[RESERVOIRS]
+;ID   Head
+ SRC   10
+
+[TANKS]
+;ID   Elev  Init  Min  Max  Diam
+ OHT   45    3     0.5  6    14
+
+[PIPES]
+;ID     Node1   Node2   Length  Diam  Rough  MinorLoss  Status
+ P-IN    SRC     J-PUMP  30      400   120
+ T-1     OHT     J-HUB   900     400   110
+ T-N     J-HUB   J-NZ    300     300   110
+ ZV-N    J-NZ    N11     5       300   110    0          Open
+ T-S     J-HUB   J-SZ    350     300   110
+ ZV-S    J-SP    S11     5       300   110    0          Open
+ NH11   N11     N12     240     200   100
+ NV11   N11     N21     200     150   100
+ NH12   N12     N13     240     200   100
+ NV12   N12     N22     200     150   100
+ NH13   N13     N14     240     200   100
+ NV13   N13     N23     200     100   100
+ NH14   N14     N15     240     200   100
+ NV14   N14     N24     200     100   100
+ NV15   N15     N25     200     100   100
+ NH21   N21     N22     240     200   100
+ NV21   N21     N31     200     150   100
+ NH22   N22     N23     240     200   100
+ NV22   N22     N32     200     150   100
+ NH23   N23     N24     240     200   100
+ NV23   N23     N33     200     100   100
+ NH24   N24     N25     240     200   100
+ NV24   N24     N34     200     100   100
+ NV25   N25     N35     200     100   100
+ NH31   N31     N32     240     150   100
+ NV31   N31     N41     200     150   100
+ NH32   N32     N33     240     150   100
+ NV32   N32     N42     200     150   100
+ NH33   N33     N34     240     150   100
+ NV33   N33     N43     200     100   100
+ NH34   N34     N35     240     150   100
+ NV34   N34     N44     200     100   100
+ NV35   N35     N45     200     100   100
+ NH41   N41     N42     240     150   100
+ NH42   N42     N43     240     150   100
+ NH43   N43     N44     240     150   100
+ NH44   N44     N45     240     150   100
+ SH11   S11     S12     240     200   100
+ SV11   S11     S21     200     150   100
+ SH12   S12     S13     240     200   100
+ SV12   S12     S22     200     150   100
+ SH13   S13     S14     240     200   100
+ SV13   S13     S23     200     100   100
+ SH14   S14     S15     240     200   100
+ SV14   S14     S24     200     100   100
+ SV15   S15     S25     200     100   100
+ SH21   S21     S22     240     150   100
+ SV21   S21     S31     200     150   100
+ SH22   S22     S23     240     150   100
+ SV22   S22     S32     200     150   100
+ SH23   S23     S24     240     150   100
+ SV23   S23     S33     200     100   100
+ SH24   S24     S25     240     150   100
+ SV24   S24     S34     200     100   100
+ SV25   S25     S35     200     100   100
+ SH31   S31     S32     240     150   100
+ SH32   S32     S33     240     150   100
+ SH33   S33     S34     240     150   100
+ SH34   S34     S35     240     150   100
+
+[PUMPS]
+;ID     Node1   Node2   Parameters
+ PU-1   J-PUMP  OHT     HEAD CURVE-1
+
+[VALVES]
+;ID     Node1   Node2   Diam  Type  Setting  MinorLoss
+ PRV-S  J-SZ    J-SP    300   PRV   28       0
+
+[PATTERNS]
+;ID   Multipliers (hourly)
+ DAY  0.4  0.3  0.3  0.3  0.5  1.2  1.8  1.9  1.4  1.0  0.9  0.9
+ DAY  1.0  0.9  0.8  0.8  0.9  1.3  1.7  1.6  1.2  0.9  0.6  0.5
+
+[CURVES]
+;ID       Flow  Head
+ CURVE-1  0     60
+ CURVE-1  50    52
+ CURVE-1  100   30
+
+[TIMES]
+ Duration            24:00
+ Hydraulic Timestep  1:00
+ Pattern Timestep    1:00
+ Report Timestep     1:00
+
+[OPTIONS]
+ Units      LPS
+ Headloss   H-W
+ Pattern    DAY
+
+[END]

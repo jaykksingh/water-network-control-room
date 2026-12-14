@@ -1,8 +1,20 @@
 //! Hydraulic formulas, in SI units: metres, seconds, cubic metres per second.
 //!
 //! Head losses keep the sign of the flow, so a solver can use them directly
-//! in either flow direction. The network solver (the global gradient method
-//! on sparse matrices) builds on these in session 2.
+//! in either flow direction.
+//!
+//! On top of the formulas: a sparse Cholesky solver ([`sparse`]), the
+//! network model in SI units ([`model`]), the global gradient method
+//! ([`solver`]) and an extended-period loop ([`eps`]).
+
+pub mod eps;
+pub mod model;
+pub mod solver;
+pub mod sparse;
+
+pub use eps::Snapshot;
+pub use model::{Model, ModelError, NodeData};
+pub use solver::{Emitter, Inputs, LinkState, Solution, SolveError};
 
 /// Standard gravity, m/s².
 pub const G: f64 = 9.806_65;

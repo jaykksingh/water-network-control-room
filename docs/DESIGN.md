@@ -24,55 +24,46 @@ which households are left short.
 equations. At every junction, inflow equals outflow plus demand. Along every
 link, the head difference equals the head loss. Head loss is nonlinear in
 flow, so the system is solved by Newton-type iteration with the global
-gradient method, which needs one sparse symmetric linear solve per
-iteration.
-
-**Pressure-driven demand.** When pressure falls below what a tap needs, a
-junction receives only part of its demand. This is what makes intermittent
-supply realistic, and it is how EPANET 2.2 models it too.
+gradient method (Todini and Pilati), which needs one sparse symmetric
+positive-definite solve per iteration. The solve is a sparse Cholesky
+factorisation with a minimum-degree ordering, written for this project.
+Between iterations the solver checks link statuses: check valves, pumps
+(closed if flow would reverse or the head needed exceeds shut-off) and
+pressure-reducing valves (active, open or closed, as in EPANET; an active
+valve fixes the head at its downstream node). Junctions with no open path
+to a reservoir or tank are reported as having no supply. A full tank
+stops taking water and an empty one stops giving it.
 
 **Household storage.** Each household fills its own tank through its
-connection. The inflow depends on the pressure in the main and stops when the
-float valve closes; the household then uses water from its tank on its own
-daily pattern. Some connections have suction pumps, which add head and draw
-more than their share. A city has hundreds of thousands of households, so
-they are grouped by class at each junction in an aggregated model, which is
-checked against a household-by-household model.
+connection. The inflow is `k * sqrt(head)`, where head is the pressure in the
+main above the tank's inlet height, and it stops when the float valve closes;
+the house uses its daily water from the tank meanwhile. Houses with the same
+junction, class and tank are simulated as one representative house times a
+count, and their draw is a pressure-driven demand inside the network solve,
+so houses compete for the same water.
 
-**Incremental city solver.** The network is split into zones. Each zone's
-interior junctions are eliminated down to its boundary junctions (a Schur
-complement), leaving a small system over the boundaries. After an event (a
-zone valve opening, float valves closing), zones whose flows changed by less
-than the tolerance keep their factorisation, and only the rest are
-refactored. A full re-solve checks every result.
+**Equity.** A supply run reports, for each house group, when the float valve
+closed, the litres per person delivered and the minutes with water at the
+tap. Over all houses it reports the share with a full tank at close, the
+share of people who received at least 135 litres in the window, and the Gini
+coefficient of litres per person.
 
-**Equity.** Every run reports supply hours and litres per person per day for
-each household class, the share below the 135 litres per person per day
-norm, and a Gini coefficient.
-
-**Time.** Tanks integrate their net inflow; patterns and control rules
-change demands, pump states and valve settings; the solver re-runs at each
-event or step.
+**Time.** Tanks integrate their net inflow and demands follow their patterns;
+the solver re-runs at each step, and steps are shortened at tank limits.
 
 ## Crates
 
 | Crate | Role |
 | --- | --- |
 | `wncr-net` | Network model and EPANET `.inp` reader |
-| `wncr-hydraulics` | Head-loss formulas; next the network solver |
-| `wncr-cli` | The `wncr` command: `inp-info`, `headloss` |
-
-Planned: a sparse Cholesky factorisation, time simulation, the household
-tank engine and aggregated house-class model, the incremental zone solver,
-equity measures, a zone scheduler (optional), a WebSocket server, and a
-`web/` control room.
+| `wncr-hydraulics` | Head-loss formulas, sparse Cholesky, the network solver and the extended-period loop |
+| `wncr-supply` | Household tanks and the supply-window simulation |
+| `wncr-cli` | The `wncr` command: `inp-info`, `headloss`, `solve`, `supply` |
 
 ## Checking
 
 | What | Reference |
 | --- | --- |
-| Pressures, flows, tank levels | EPANET 2.2, through `wntr` or built from source |
-| Household tank model | Equivalent EPANET model with explicit small tanks and valves |
-| Aggregated house-class model | House-by-house runs on small and medium zones |
-| Incremental solver | Full re-solve after each of 10,000 random events (heads within 0.001 m) |
-| Determinism | Same seed, identical checksum |
+| Pressures, flows, tank levels | EPANET 2.2 through `wntr` (`tools/check/compare_epanet.py`), plus hand-calculated cases in the tests |
+| Sparse solver | Residual checks and a hand-solved system in the unit tests |
+| Household tank | Hand-calculated fill times in the unit tests |

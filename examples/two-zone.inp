@@ -1,10 +1,13 @@
 [TITLE]
 Two-zone example: one reservoir pumps to a tank that feeds two supply zones.
-Written for this project; all names and values are made up.
+Zone valves ZV-A and ZV-B are open pipes here; see two-zone.houses for the
+supply scenario. Written for this project; all names and values are made up.
 
 [JUNCTIONS]
 ;ID      Elev   Demand  Pattern
  J-PUMP  10     0
+ J-ZA    40     0
+ J-ZB    40     0
  J-A1    22     1.5     DAY
  J-A2    24     2.0     DAY
  J-B1    18     1.2     DAY
@@ -21,9 +24,11 @@ Written for this project; all names and values are made up.
 [PIPES]
 ;ID     Node1   Node2   Length  Diam  Rough  MinorLoss  Status
  P-1    SOURCE  J-PUMP  20      400   120    0          Open
- P-2    TANK-1  J-A1    600     300   110
+ P-2    TANK-1  J-ZA    600     300   110
+ ZV-A   J-ZA    J-A1    5       300   110    0          Open
  P-3    J-A1    J-A2    450     200   110
- P-4    TANK-1  J-B1    700     250   110
+ P-4    TANK-1  J-ZB    700     250   110
+ ZV-B   J-ZB    J-B1    5       250   110    0          Open
  P-5    J-B1    J-B2    380     150   100    0          Open
  P-6    J-A2    J-B2    900     100   100    0          Closed
 
@@ -33,7 +38,7 @@ Written for this project; all names and values are made up.
 
 [VALVES]
 ;ID     Node1   Node2   Diam  Type  Setting  MinorLoss
- V-B    J-B1    J-B2    150   TCV   0        0
+ V-B    J-B1    J-B2    150   TCV   30       0
 
 [PATTERNS]
 ;ID   Multipliers (hourly)
@@ -43,6 +48,12 @@ Written for this project; all names and values are made up.
 [CURVES]
 ;ID       Flow  Head
  CURVE-1  50    45
+
+[TIMES]
+ Duration            24:00
+ Hydraulic Timestep  1:00
+ Pattern Timestep    1:00
+ Report Timestep     1:00
 
 [OPTIONS]
  Units      LPS

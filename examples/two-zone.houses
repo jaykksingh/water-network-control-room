@@ -1,0 +1,14 @@
+; Supply scenario for examples/two-zone.inp, read by `wncr supply`.
+; Zone valves: closed before the window, opened at --open, closed at the end.
+valve ZV-A
+valve ZV-B
+
+; house JUNCTION CLASS HOUSES PERSONS TANK_L INLET_M CONN_LPM [INITIAL_FILL]
+;   INLET_M   height of the tank inlet above ground (roof tank)
+;   CONN_LPM  connection flow at 10 m of head above the inlet
+house J-A1  plain    220  5  1000  7   14
+house J-A1  large    80  5  2000  7   14
+house J-A2  plain    420  5  1000  7   14
+house J-B1  plain    260  4   750  6   12
+house J-B2  plain    300  4   750  6   12
+house J-B2  low      120  4   500  3   12

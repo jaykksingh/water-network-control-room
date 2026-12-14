@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/wncr-net",
     "crates/wncr-hydraulics",
+    "crates/wncr-supply",
     "crates/wncr-cli",
 ]
 
@@ -16,3 +17,4 @@ rust-version = "1.75"
 [workspace.dependencies]
 wncr-net = { path = "crates/wncr-net" }
 wncr-hydraulics = { path = "crates/wncr-hydraulics" }
+wncr-supply = { path = "crates/wncr-supply" }

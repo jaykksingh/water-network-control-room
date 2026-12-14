@@ -162,6 +162,22 @@ pub fn parse_inp(text: &str) -> Result<Network, ParseError> {
                         .insert(key, fields[fields.len() - 1].to_string());
                 }
             }
+            "TIMES" => {
+                let key_words = if fields[0].eq_ignore_ascii_case("DURATION") {
+                    1
+                } else {
+                    2
+                };
+                if fields.len() > key_words {
+                    let key = fields[..key_words].join(" ").to_ascii_uppercase();
+                    net.times.insert(key, fields[key_words..].join(" "));
+                }
+            }
+            "STATUS" => {
+                if fields.len() >= 2 {
+                    net.statuses.insert(id, fields[1].to_ascii_uppercase());
+                }
+            }
             "END" => break,
             "" => return Err(err("data before the first [SECTION]".to_string())),
             other => {
@@ -201,18 +217,18 @@ mod tests {
         let junctions = net.count_nodes(|k| matches!(k, NodeKind::Junction { .. }));
         let reservoirs = net.count_nodes(|k| matches!(k, NodeKind::Reservoir { .. }));
         let tanks = net.count_nodes(|k| matches!(k, NodeKind::Tank { .. }));
-        assert_eq!((junctions, reservoirs, tanks), (5, 1, 1));
+        assert_eq!((junctions, reservoirs, tanks), (7, 1, 1));
 
         let pipes = net.count_links(|k| matches!(k, LinkKind::Pipe { .. }));
         let pumps = net.count_links(|k| matches!(k, LinkKind::Pump { .. }));
         let valves = net.count_links(|k| matches!(k, LinkKind::Valve { .. }));
-        assert_eq!((pipes, pumps, valves), (6, 1, 1));
+        assert_eq!((pipes, pumps, valves), (8, 1, 1));
 
         assert!((net.total_base_demand() - 5.5).abs() < 1e-12);
         assert_eq!(net.patterns["DAY"].len(), 24);
         assert_eq!(net.curves["CURVE-1"], vec![(50.0, 45.0)]);
         assert_eq!(net.options["UNITS"], "LPS");
-        assert_eq!(net.title.len(), 2);
+        assert_eq!(net.title.len(), 3);
         assert!(net.unsupported_sections.is_empty());
     }
 
@@ -230,6 +246,16 @@ mod tests {
                 ..
             }
         ));
+    }
+
+    #[test]
+    fn reads_times_and_status() {
+        let net = parse_inp(EXAMPLE).unwrap();
+        assert_eq!(net.times["DURATION"], "24:00");
+        assert_eq!(net.times["HYDRAULIC TIMESTEP"], "1:00");
+        let net = parse_inp("[JUNCTIONS]\nA 1\n[STATUS]\nP1 closed\nPU 0.8\n").unwrap();
+        assert_eq!(net.statuses["P1"], "CLOSED");
+        assert_eq!(net.statuses["PU"], "0.8");
     }
 
     #[test]

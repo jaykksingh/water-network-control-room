@@ -1,28 +1,37 @@
 # Roadmap
 
-## Done when
+## What exists now
 
-1. Pressures and flows match EPANET 2.2 within 0.1%, tank levels within 0.5%, on Net1-3 and 200 generated networks.
-2. The household tank element matches an explicit EPANET model of small tanks and valves within 1% on litres per house, on 50 small networks.
-3. The aggregated house-class model matches house-by-house within 2% on litres per zone and 5% on share below 135 L/person/day, on 100 zones, at least 20x faster.
-4. The incremental Schur-complement solver matches a full re-solve within 0.001 m on 10,000 random events.
-5. On 100,000 junctions and 1,000,000 houses (using the aggregated house model), a valve event re-solves in under 1 s, a 24-hour day runs in under 10 min, and the same seed replays to the same checksum.
+- Network model and EPANET `.inp` reader (junctions, reservoirs, tanks, pipes,
+  pumps, valves, patterns, curves, times, status).
+- Head-loss formulas: Hazen-Williams and Darcy-Weisbach.
+- Own sparse Cholesky with minimum-degree ordering.
+- Steady-state solver (global gradient method) with pipes, check valves,
+  pumps on a head curve, throttle and pressure-reducing valves, reservoirs
+  and tanks.
+- Extended-period loop with demand patterns and tank levels.
+- Household tank with a float valve, and the supply-window simulation with
+  fill times, share of full tanks and a Gini equity number (`wncr supply`).
+- Checker scripts against EPANET 2.2 through `wntr`.
+- 37 tests. On the two example networks, a 24-hour run agrees with EPANET to
+  0.00007 m in head and 0.09 L/s in flow (see the README).
 
-## Sessions
+## Next phase: steady state against EPANET at scale
 
-0. Basic setup (done): network model, EPANET input reader, head-loss formulas, EPANET reference script.
-1. Reader/writer, city generator, steady state.
-2. 24-hour simulation, pumps, valves, controls, pressure-driven demand.
-3. Household tanks, float valves, suction pumps.
-4. Aggregation and equity measures.
-5. Incremental solver and scale runs.
-6. Control room, what-ifs, benchmarks.
+Scope:
 
-## Notes
+- An EPANET `.inp` writer, so generated networks can be run through both
+  programs.
+- A city generator that makes valid networks of any size from a seed.
+- Close the gaps that stop common EPANET files from loading: US customary
+  units, Darcy-Weisbach in the solver, and the other valve types.
 
-- The exact house-by-house model is the reference for the aggregate. It runs on small and medium zones and is not expected to finish at city scale.
-- The zone scheduler is optional. If it slips, it is dropped; the equity measures carry the result.
+Done when:
+
+- Pressures and flows match EPANET 2.2 within 0.1%, and tank levels within
+  0.5%, on Net1, Net2 and Net3 and on 200 generated networks.
 
 ## Out of scope
 
-Leak localisation and water quality. Water hammer, and the air-filled stage when empty pipes first refill.
+Leak localisation and water quality. Water hammer, and the air-filled stage
+when empty pipes first refill.

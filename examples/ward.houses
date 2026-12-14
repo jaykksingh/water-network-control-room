@@ -1,0 +1,63 @@
+; Supply scenario for examples/ward.inp, read by `wncr supply`.
+; The zones are supplied together: both zone valves open at --open.
+valve ZV-N
+valve ZV-S
+
+; house JUNCTION CLASS HOUSES PERSONS TANK_L INLET_M CONN_LPM [INITIAL_FILL]
+house N11 plain 57 5 1000 7 5
+house N12 plain 64 5 1000 7 5
+house N12 large 16 5 2000 7 5
+house N13 plain 41 5 1000 7 5
+house N14 plain 48 5 1000 7 5
+house N15 plain 55 5 1000 7 5
+house N15 large 13 5 2000 7 5
+house N21 plain 67 5 1000 7 5
+house N21 large 16 5 2000 7 5
+house N22 plain 44 5 1000 7 5
+house N23 plain 51 5 1000 7 5
+house N24 plain 58 5 1000 7 5
+house N24 large 14 5 2000 7 5
+house N25 plain 65 5 1000 7 5
+house N31 plain 47 5 1000 7 5
+house N32 plain 54 5 1000 7 5
+house N33 plain 61 5 1000 7 5
+house N33 large 15 5 2000 7 5
+house N34 plain 68 5 1000 7 5
+house N35 plain 45 5 1000 7 5
+house N41 plain 57 5 1000 7 5
+house N42 plain 64 5 1000 7 5
+house N42 large 16 5 2000 7 5
+house N43 plain 41 5 1000 7 5
+house N44 plain 48 5 1000 7 5
+house N45 plain 55 5 1000 7 5
+house N45 large 13 5 2000 7 5
+house S11 plain 57 4 750 5 4
+house S11 low 19 4 500 3 4
+house S12 plain 64 4 750 5 4
+house S12 low 21 4 500 3 4
+house S13 plain 41 4 750 5 4
+house S13 low 13 4 500 3 4
+house S14 plain 48 4 750 5 4
+house S14 low 16 4 500 3 4
+house S15 plain 55 4 750 5 4
+house S15 low 18 4 500 3 4
+house S21 plain 67 4 750 5 4
+house S21 low 22 4 500 3 4
+house S22 plain 44 4 750 5 4
+house S22 low 14 4 500 3 4
+house S23 plain 51 4 750 5 4
+house S23 low 17 4 500 3 4
+house S24 plain 58 4 750 5 4
+house S24 low 19 4 500 3 4
+house S25 plain 65 4 750 5 4
+house S25 low 21 4 500 3 4
+house S31 plain 47 4 750 5 4
+house S31 low 15 4 500 3 4
+house S32 plain 54 4 750 5 4
+house S32 low 18 4 500 3 4
+house S33 plain 61 4 750 5 4
+house S33 low 20 4 500 3 4
+house S34 plain 68 4 750 5 4
+house S34 low 22 4 500 3 4
+house S35 plain 45 4 750 5 4
+house S35 low 15 4 500 3 4
